@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Dan! 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --purple:#A78BFA;--blue:#38BDF8;--gold:#FFD700;--pink:#FF6B9D;--green:#34D399;
+  --bg:#07000f;--card:rgba(10,4,20,0.55);--border:rgba(255,255,255,0.18);
+  --text:rgba(255,255,255,0.97);--muted:rgba(255,255,255,0.66);--hint:rgba(255,255,255,0.32);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;text-shadow:0 1px 6px rgba(0,0,0,0.65);}
+
+/* BG */
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.page{position:relative;z-index:1;}
+
+/* ── PHOTO BACKGROUND (blurred, infinite loop) ── */
+.photo-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);}
+.photo-bg .layer{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;filter:blur(8px) brightness(0.85) saturate(1.15);opacity:0;transition:opacity 2.8s ease-in-out;animation:photoKenburns 22s ease-in-out infinite alternate;will-change:transform,opacity;}
+.photo-bg .layer.active{opacity:0.85;}
+@keyframes photoKenburns{0%{transform:scale(1.06) translate(0,0);}100%{transform:scale(1.22) translate(-2.5%,2%);}}
+.photo-bg .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,0,15,0.35) 0%,rgba(7,0,15,0.45) 45%,rgba(7,0,15,0.7) 100%);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;gap:0.5rem;position:relative;}
+
+.crown{font-size:clamp(3rem,8vw,5rem);animation:crownBob 2s ease-in-out infinite;filter:drop-shadow(0 0 20px #FFD700);}
+@keyframes crownBob{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-12px) rotate(5deg);}}
+
+.hero-name{font-family:'Pacifico',cursive;font-size:clamp(2.6rem,9vw,6rem);background:linear-gradient(120deg,var(--gold) 0%,var(--pink) 35%,var(--purple) 65%,var(--blue) 100%);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradshift 3s linear infinite;line-height:1.1;filter:drop-shadow(0 3px 18px rgba(0,0,0,0.6));}
+@keyframes gradshift{0%{background-position:0% 50%;}100%{background-position:300% 50%;}}
+
+.hero-tag{font-size:clamp(1rem,2.5vw,1.3rem);color:var(--muted);letter-spacing:0.04em;}
+.hero-date{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);border-radius:100px;padding:0.5rem 1.6rem;font-size:0.95rem;color:var(--gold);letter-spacing:0.12em;font-weight:600;margin-top:0.4rem;}
+
+/* countdown */
+.countdown-wrap{display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap;justify-content:center;}
+.cd-block{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:14px;padding:0.8rem 1.2rem;min-width:70px;text-align:center;}
+.cd-num{font-size:1.8rem;font-weight:700;color:var(--purple);line-height:1;}
+.cd-lbl{font-size:0.68rem;color:var(--hint);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.2rem;}
+
+/* cake interactive */
+.cake-area{margin-top:1.5rem;cursor:pointer;position:relative;display:inline-block;}
+.cake-img{font-size:clamp(5rem,14vw,9rem);animation:cakeFloat 3s ease-in-out infinite;filter:drop-shadow(0 0 40px rgba(255,200,0,0.5));display:block;transition:transform 0.1s;}
+@keyframes cakeFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+.cake-img:active{transform:scale(0.92)!important;}
+.cake-hint{font-size:0.8rem;color:var(--hint);margin-top:0.5rem;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:0.4;}50%{opacity:0.9;}}
+
+.scroll-cta{margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:var(--hint);font-size:0.88rem;cursor:pointer;text-decoration:none;transition:color 0.2s;}
+.scroll-cta:hover{color:var(--muted);}
+.arrow{font-size:1.3rem;animation:bob 1.8s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+
+/* ── GAMES NAV ── */
+.games-nav{display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;padding:2rem 1rem 0;}
+.gnav-btn{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:100px;padding:0.5rem 1.2rem;font-size:0.88rem;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;}
+.gnav-btn:hover,.gnav-btn.active{background:rgba(167,139,250,0.2);border-color:var(--purple);color:var(--purple);}
+
+/* ── SECTIONS ── */
+.fun-section{max-width:720px;margin:0 auto;padding:3rem 1.5rem;}
+.fun-section.hidden{display:none;}
+.sec-title{font-family:'Pacifico',cursive;font-size:clamp(1.6rem,4vw,2.2rem);text-align:center;margin-bottom:0.4rem;background:linear-gradient(120deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 2px 14px rgba(0,0,0,0.55));}
+.sec-sub{text-align:center;color:var(--muted);font-size:0.92rem;margin-bottom:2rem;}
+
+/* ── BIRTHDAY TRIVIA ── */
+.trivia-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;text-align:center;}
+.trivia-q{font-size:1.1rem;font-weight:600;margin-bottom:1.4rem;line-height:1.5;}
+.trivia-opts{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;margin-bottom:1rem;}
+.t-opt{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:0.8rem;font-size:0.92rem;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif;color:var(--text);}
+.t-opt:hover{background:rgba(167,139,250,0.15);border-color:var(--purple);}
+.t-opt.correct{background:rgba(52,211,153,0.2);border-color:var(--green);color:var(--green);}
+.t-opt.wrong{background:rgba(255,107,157,0.15);border-color:var(--pink);color:var(--pink);}
+.t-opt:disabled{cursor:default;}
+.trivia-result{font-size:1rem;font-weight:600;min-height:1.5rem;margin-bottom:1rem;}
+.trivia-score{font-size:0.85rem;color:var(--muted);}
+.next-btn{background:linear-gradient(135deg,#7C3AED,#1D4ED8);color:#fff;border:none;border-radius:12px;padding:0.7rem 2rem;font-size:0.95rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity 0.2s;display:none;}
+.next-btn:hover{opacity:0.88;}
+
+/* ── SPIN WHEEL ── */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem;}
+#spin-canvas{border-radius:50%;cursor:pointer;filter:drop-shadow(0 0 30px rgba(167,139,250,0.4));max-width:280px;width:100%;}
+.spin-btn{background:linear-gradient(135deg,#7C3AED,#1D4ED8);color:#fff;border:none;border-radius:100px;padding:0.8rem 2.5rem;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:transform 0.15s,opacity 0.2s;}
+.spin-btn:hover{opacity:0.9;transform:scale(1.04);}
+.spin-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.spin-result{font-size:1.1rem;font-weight:600;text-align:center;min-height:2rem;color:var(--gold);}
+
+/* ── WISHES ── */
+.count-pill{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(167,139,250,0.1);border:1px solid rgba(167,139,250,0.2);border-radius:100px;padding:0.35rem 1rem;font-size:0.85rem;color:var(--purple);margin-bottom:1.5rem;}
+.wishes-grid{display:flex;flex-direction:column;gap:0.8rem;margin-bottom:2rem;}
+.wish-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.2rem 1.4rem;position:relative;overflow:hidden;transition:transform 0.22s,border-color 0.22s;}
+.wish-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--blue),var(--pink));opacity:0;transition:opacity 0.3s;}
+.wish-card:hover{transform:translateY(-3px);border-color:rgba(167,139,250,0.3);}
+.wish-card:hover::before{opacity:1;}
+.wish-emoji{font-size:1.6rem;margin-bottom:0.5rem;}
+.wish-text{font-size:0.97rem;line-height:1.65;word-break:break-word;}
+.wish-meta{display:flex;justify-content:space-between;margin-top:0.7rem;font-size:0.77rem;}
+.wish-anon{color:rgba(167,139,250,0.65);font-style:italic;}
+.wish-time{color:var(--hint);}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--hint);}
+.empty-state .big{font-size:3rem;margin-bottom:0.8rem;display:block;}
+.loading-state{text-align:center;padding:2.5rem 1rem;color:var(--hint);font-size:0.95rem;}
+.spinner{display:inline-block;width:24px;height:24px;border:2px solid rgba(167,139,250,0.2);border-top-color:var(--purple);border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:0.6rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* FORM */
+.form-box{background:rgba(10,4,20,0.5);border:1px solid var(--border);border-radius:22px;padding:1.8rem;}
+.form-box h3{font-size:1.05rem;font-weight:600;margin-bottom:1.2rem;}
+.field-label{display:block;font-size:0.74rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.5rem;font-weight:500;}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.3rem;}
+.ep-btn{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:0.4rem 0.6rem;font-size:1.25rem;cursor:pointer;transition:all 0.15s;line-height:1;}
+.ep-btn:hover{background:rgba(167,139,250,0.15);border-color:rgba(167,139,250,0.4);transform:scale(1.12);}
+.ep-btn.active{background:rgba(167,139,250,0.25);border-color:var(--purple);transform:scale(1.15);}
+.msg-area{width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.97rem;padding:0.9rem 1rem;resize:vertical;min-height:110px;outline:none;transition:border-color 0.2s;}
+.msg-area::placeholder{color:var(--hint);}
+.msg-area:focus{border-color:rgba(167,139,250,0.55);}
+.char-row{display:flex;justify-content:flex-end;font-size:0.75rem;color:var(--hint);margin:0.35rem 0 1rem;}
+.char-row.warn{color:var(--pink);}
+.submit-btn{width:100%;padding:0.95rem;background:linear-gradient(135deg,#7C3AED,#1D4ED8);color:#fff;border:none;border-radius:14px;font-family:'Inter',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:opacity 0.2s,transform 0.15s;}
+.submit-btn:hover:not(:disabled){opacity:0.9;transform:translateY(-1px);}
+.submit-btn:active:not(:disabled){transform:scale(0.98);}
+.submit-btn:disabled{opacity:0.45;cursor:not-allowed;}
+.err-box{background:rgba(255,80,80,0.08);border:1px solid rgba(255,80,80,0.25);border-radius:12px;padding:0.9rem 1.1rem;margin-bottom:1rem;font-size:0.87rem;color:#ff9090;line-height:1.6;display:none;}
+.err-box.show{display:block;}
+
+/* ── PHOTO BOOTH ── */
+.booth-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+.booth-preview{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;width:100%;max-width:400px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;cursor:pointer;}
+.booth-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(3rem,10vw,5rem);pointer-events:none;}
+.frame-strip{display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;}
+.frame-btn{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;padding:0.5rem 0.8rem;font-size:1.3rem;cursor:pointer;transition:all 0.15s;}
+.frame-btn:hover,.frame-btn.active{background:rgba(167,139,250,0.2);border-color:var(--purple);transform:scale(1.1);}
+.booth-canvas{display:none;}
+#booth-display{width:100%;max-width:400px;border-radius:20px;border:1px solid var(--border);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120px);background:#1a0a3e;border:1px solid rgba(167,139,250,0.35);color:#fff;padding:0.8rem 1.8rem;border-radius:100px;font-size:0.92rem;font-weight:500;z-index:9999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;max-width:90vw;text-align:center;box-shadow:0 8px 40px rgba(124,58,237,0.35);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+.confetti-dot{position:fixed;pointer-events:none;z-index:9998;animation:cfall 1.5s ease-out forwards;border-radius:2px;}
+@keyframes cfall{0%{opacity:1;transform:translateY(0) rotate(0deg);}100%{opacity:0;transform:translateY(80px) rotate(540deg);}}
+
+/* FLOATERS */
+.floater{position:fixed;pointer-events:none;z-index:2;animation:rise linear forwards;opacity:0.55;}
+@keyframes rise{0%{transform:translateY(0) rotate(0deg);opacity:0.6;}100%{transform:translateY(-115vh) rotate(360deg);opacity:0;}}
+
+/* FOOTER */
+.footer{text-align:center;padding:3rem 1rem 5rem;color:var(--hint);font-size:0.82rem;}
+.footer .icons{font-size:1.8rem;letter-spacing:0.5rem;margin-bottom:0.6rem;}
+
+@media(max-width:480px){
+  .trivia-opts{grid-template-columns:1fr;}
+  .fun-section{padding:2.5rem 1rem;}
+  .form-box{padding:1.3rem;}
+}
+
+/* BALLOON POP */
+.balloon{position:fixed;pointer-events:all;cursor:pointer;z-index:5;animation:balloonRise linear forwards;font-size:2.5rem;user-select:none;}
+@keyframes balloonRise{0%{transform:translateX(0) translateY(0);}25%{transform:translateX(15px) translateY(-25vh);}50%{transform:translateX(-10px) translateY(-50vh);}75%{transform:translateX(12px) translateY(-75vh);}100%{transform:translateX(-5px) translateY(-110vh);opacity:0;}}
+.pop-burst{position:fixed;pointer-events:none;z-index:6;font-size:1.5rem;animation:popOut 0.6s ease-out forwards;}
+@keyframes popOut{0%{transform:scale(0);opacity:1;}100%{transform:scale(2.5);opacity:0;}}
+
+/* ── WHATSAPP FAB ── */
+.whatsapp-fab{position:fixed;bottom:1.6rem;right:1.6rem;z-index:60;display:flex;align-items:center;gap:0.55rem;background:#25D366;color:#06200f;text-decoration:none;padding:0.8rem 1.2rem;border-radius:100px;font-weight:700;font-size:0.92rem;font-family:'Inter',sans-serif;box-shadow:0 10px 28px rgba(37,211,102,0.5);transition:transform 0.18s,box-shadow 0.18s;text-shadow:none;animation:waPulse 2.6s ease-in-out infinite;}
+.whatsapp-fab:hover{transform:scale(1.06);box-shadow:0 12px 32px rgba(37,211,102,0.65);}
+.whatsapp-fab .wa-icon{font-size:1.4rem;}
+@keyframes waPulse{0%,100%{box-shadow:0 10px 28px rgba(37,211,102,0.5);}50%{box-shadow:0 10px 28px rgba(37,211,102,0.85);}}
+@media(max-width:480px){
+  .whatsapp-fab span.wa-label{display:none;}
+  .whatsapp-fab{padding:0.85rem;bottom:1.2rem;right:1.2rem;}
+}
+
+/* ── HAPPY CLICK EMOJI ── */
+.happy-burst{position:fixed;pointer-events:none;z-index:9997;font-size:1.7rem;animation:happyPop 0.85s ease-out forwards;text-shadow:none;}
+@keyframes happyPop{0%{transform:scale(0.4) translateY(0) rotate(0deg);opacity:1;}55%{transform:scale(1.35) translateY(-28px) rotate(10deg);opacity:1;}100%{transform:scale(0.9) translateY(-58px) rotate(-8deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="photo-bg" id="photo-bg"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="page">
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="crown">👑</div>
+  <h1 class="hero-name">Happy Birthday, Dan!</h1>
+  <p class="hero-tag">The legend himself turns a new chapter ✨</p>
+  <div class="hero-date">✨ &nbsp; June 27, 2026 &nbsp; ✨</div>
+
+  <div class="countdown-wrap" id="countdown-wrap">
+    <div class="cd-block"><div class="cd-num" id="cd-d">0</div><div class="cd-lbl">Days</div></div>
+    <div class="cd-block"><div class="cd-num" id="cd-h">0</div><div class="cd-lbl">Hours</div></div>
+    <div class="cd-block"><div class="cd-num" id="cd-m">0</div><div class="cd-lbl">Mins</div></div>
+    <div class="cd-block"><div class="cd-num" id="cd-s">0</div><div class="cd-lbl">Secs</div></div>
+  </div>
+  <div id="bday-msg" style="display:none;font-size:1.1rem;color:var(--gold);font-weight:600;animation:pulse 1.5s infinite;">🎉 IT'S YOUR DAY DAN! 🎉</div>
+
+  <div class="cake-area" onclick="cakeTap()" title="Tap the cake!">
+    <div class="cake-img" id="cake-emoji">🎂</div>
+    <div class="cake-hint">👆 tap the cake!</div>
+  </div>
+
+  <a class="scroll-cta" href="#fun-zone">
+    <span>Jump into the fun</span>
+    <span class="arrow">↓</span>
+  </a>
+</section>
+
+<!-- ═══ GAMES NAV ═══ -->
+<div id="fun-zone">
+  <div class="games-nav">
+    <button class="gnav-btn active" onclick="showSection('messages')">💌 Wishes</button>
+    <button class="gnav-btn" onclick="showSection('trivia')">🧠 Trivia</button>
+    <button class="gnav-btn" onclick="showSection('wheel')">🎡 Spin Wheel</button>
+    <button class="gnav-btn" onclick="showSection('booth')">📸 Photo Booth</button>
+  </div>
+</div>
+
+<!-- ═══ WISHES ═══ -->
+<div class="fun-section" id="sec-messages">
+  <div class="sec-title">Messages for Dan 💌</div>
+  <p class="sec-sub">Leave an anonymous birthday wish. Dan will read it — you stay a mystery 😏<br>Prefer he knows it's you? Tap the <strong>WhatsApp</strong> button in the corner instead 💬</p>
+  <div style="text-align:center;"><div class="count-pill" id="count-pill">🎉 Loading messages...</div></div>
+
+  <div id="wishes-container" style="margin-top:1.2rem;">
+    <div class="loading-state"><div class="spinner"></div><p>Fetching the love...</p></div>
+  </div>
+
+  <div class="form-box" style="margin-top:0.5rem;">
+    <h3>💬 Leave your message</h3>
+    <div class="err-box" id="err-box"></div>
+    <label class="field-label">Pick a vibe</label>
+    <div class="emoji-grid" id="emoji-grid">
+      <button class="ep-btn active" data-e="🎉">🎉</button>
+      <button class="ep-btn" data-e="🔥">🔥</button>
+      <button class="ep-btn" data-e="💜">💜</button>
+      <button class="ep-btn" data-e="🎂">🎂</button>
+      <button class="ep-btn" data-e="🥂">🥂</button>
+      <button class="ep-btn" data-e="🌟">🌟</button>
+      <button class="ep-btn" data-e="😂">😂</button>
+      <button class="ep-btn" data-e="💯">💯</button>
+      <button class="ep-btn" data-e="🙏">🙏</button>
+      <button class="ep-btn" data-e="😎">😎</button>
+      <button class="ep-btn" data-e="🥳">🥳</button>
+      <button class="ep-btn" data-e="👑">👑</button>
+    </div>
+    <label class="field-label" for="msg">Your message</label>
+    <textarea class="msg-area" id="msg" maxlength="300" placeholder="Write something nice for Dan... or gently roast him, it's his birthday 😂"></textarea>
+    <div class="char-row" id="char-row"><span id="char-num">0</span>/300</div>
+    <button class="submit-btn" id="submit-btn" onclick="sendWish()">🎊 &nbsp; Send your wish anonymously</button>
+  </div>
+</div>
+
+<!-- ═══ TRIVIA ═══ -->
+<div class="fun-section hidden" id="sec-trivia">
+  <div class="sec-title">Birthday Trivia 🧠</div>
+  <p class="sec-sub">How well do you know Dan and birthday fun facts? Let's find out!</p>
+  <div class="trivia-card">
+    <div class="trivia-q" id="tq"></div>
+    <div class="trivia-opts" id="to"></div>
+    <div class="trivia-result" id="tr"></div>
+    <div class="trivia-score" id="ts"></div>
+    <button class="next-btn" id="next-btn" onclick="nextTrivia()">Next question →</button>
+  </div>
+</div>
+
+<!-- ═══ SPIN WHEEL ═══ -->
+<div class="fun-section hidden" id="sec-wheel">
+  <div class="sec-title">Birthday Spin Wheel 🎡</div>
+  <p class="sec-sub">Spin to reveal what Dan must do on his birthday!</p>
+  <div class="wheel-wrap">
+    <canvas id="spin-canvas" width="300" height="300" onclick="spinWheel()"></canvas>
+    <div class="spin-result" id="spin-result">Click the wheel or button to spin!</div>
+    <button class="spin-btn" id="spin-btn" onclick="spinWheel()">🎡 SPIN IT!</button>
+  </div>
+</div>
+
+<!-- ═══ PHOTO BOOTH ═══ -->
+<div class="fun-section hidden" id="sec-booth">
+  <div class="sec-title">Birthday Photo Booth 📸</div>
+  <p class="sec-sub">Pick a fun frame and send Dan a silly birthday selfie vibe!</p>
+  <div class="booth-wrap">
+    <canvas class="booth-canvas" id="booth-canvas" width="400" height="400"></canvas>
+    <img id="booth-display" alt="Photo booth preview" style="display:none;">
+    <div class="booth-preview" id="booth-preview" onclick="renderBooth()">
+      <div class="booth-overlay" id="booth-overlay">🎂</div>
+    </div>
+    <div>
+      <div class="field-label" style="text-align:center;margin-bottom:0.6rem;">Choose your frame</div>
+      <div class="frame-strip" id="frame-strip">
+        <button class="frame-btn active" data-frame="🎂">🎂</button>
+        <button class="frame-btn" data-frame="🥳">🥳</button>
+        <button class="frame-btn" data-frame="🎉">🎉</button>
+        <button class="frame-btn" data-frame="👑">👑</button>
+        <button class="frame-btn" data-frame="🎈">🎈</button>
+        <button class="frame-btn" data-frame="🔥">🔥</button>
+        <button class="frame-btn" data-frame="💜">💜</button>
+        <button class="frame-btn" data-frame="🌟">🌟</button>
+      </div>
+    </div>
+    <button class="submit-btn" style="max-width:320px;" onclick="downloadBooth()">📥 Download your birthday card</button>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="icons">🎈 🎁 🎶 🥳 🎊</div>
+  <p>Made with ❤️ for Dan · June 27, 2026</p>
+</div>
+</div>
+
+<a class="whatsapp-fab" id="wa-fab" href="#" target="_blank" rel="noopener" onclick="return openWhatsapp(event)">
+  <span class="wa-icon">💬</span><span class="wa-label">Message Dan</span>
+</a>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BIN_ID     = '6a3b9ecff5f4af5e2927e9a0';
+const MASTER_KEY = '$2a$10$nbX8eM8Vuzt94uYp70wdlO8bFvBteEkiqTUOwe0yE8b9womuLlfUS';
+
+const BASE    = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+const HEADERS = {'Content-Type':'application/json','X-Master-Key':MASTER_KEY,'X-Bin-Versioning':'false'};
+
+let wishes=[], selectedEmoji='🎉';
+
+
+const WHATSAPP_NUMBER = '254112090463';
+function openWhatsapp(e){
+  e.preventDefault();
+  const text=encodeURIComponent("Hey Dan! 🎉 Happy Birthday! Wanted to wish you myself instead of staying anonymous 😄");
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`,'_blank');
+  return false;
+}
+
+
+const bgPhotos = [
+  'photos/photo1.jpg',
+  'photos/photo2.jpg',
+  'photos/photo3.jpeg',
+  'photos/photo4.jpeg',
+  'photos/photo5.jpeg',
+  'photos/photo6.jpeg',
+  'photos/photo7.jpeg',
+  'photos/photo8.jpeg',
+  'photos/photo9.jpeg',
+  'photos/photo10.jpeg'
+
+];
+(function initPhotoBg(){
+  const wrap=document.getElementById('photo-bg');
+  if(!wrap||!bgPhotos.length)return;
+  bgPhotos.forEach((src,i)=>{
+    const layer=document.createElement('div');
+    layer.className='layer';
+    layer.style.backgroundImage=`url('${src}')`;
+    layer.style.animationDuration=(20+i*3)+'s';
+    wrap.appendChild(layer);
+  });
+  const scrim=document.createElement('div');scrim.className='scrim';wrap.appendChild(scrim);
+  const layers=wrap.querySelectorAll('.layer');
+  let idx=0;
+  function rotate(){
+    layers.forEach(l=>l.classList.remove('active'));
+    layers[idx%layers.length].classList.add('active');
+    idx++;
+  }
+  rotate();
+  setInterval(rotate,6500); // cycles through the photos forever
+})();
+
+// ══ HAPPY EMOJI ON EVERY BUTTON CLICK ══
+function spawnHappyBurst(x,y){
+  const el=document.createElement('div');
+  el.className='happy-burst';
+  el.textContent='😄';
+  el.style.left=(x-14)+'px';
+  el.style.top=(y-14)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),900);
+}
+document.addEventListener('click',function(e){
+  const hit=e.target.closest('button, .whatsapp-fab, .cake-area, .scroll-cta');
+  if(!hit)return;
+  spawnHappyBurst(e.clientX,e.clientY);
+});
+
+// ══ JSONBIN ══
+async function loadWishes(){
+  if(BIN_ID==='YOUR_BIN_ID_HERE'){showErr('⚙️ Paste your JSONBin credentials at the top of the &lt;script&gt; section.');document.getElementById('wishes-container').innerHTML='';document.getElementById('count-pill').textContent='⚙️ Not configured';return;}
+  try{const r=await fetch(BASE+'/latest',{headers:HEADERS});if(!r.ok)throw new Error(`HTTP ${r.status}`);const d=await r.json();wishes=d.record?.wishes||[];}catch(e){showErr('Could not load messages: '+e.message);wishes=[];}
+  renderWishes();
+}
+async function saveWishes(){
+  const r=await fetch(BASE,{method:'PUT',headers:HEADERS,body:JSON.stringify({wishes})});
+  if(!r.ok){const t=await r.text();throw new Error(`HTTP ${r.status}: ${t}`);}
+  return r.json();
+}
+
+// ══ RENDER WISHES ══
+function renderWishes(){
+  const c=document.getElementById('wishes-container'),p=document.getElementById('count-pill');
+  if(!wishes.length){p.textContent='No messages yet — be the first! 💌';c.innerHTML='<div class="empty-state"><span class="big">💌</span><p>No messages yet.<br>Be the first to show Dan some love!</p></div>';return;}
+  p.textContent=`🎉  ${wishes.length} ${wishes.length===1?'message':'messages'} for Dan`;
+  c.innerHTML='<div class="wishes-grid">'+[...wishes].reverse().map(w=>`<div class="wish-card"><div class="wish-emoji">${w.emoji}</div><div class="wish-text">${esc(w.text)}</div><div class="wish-meta"><span class="wish-anon">— Anonymous ✨</span><span class="wish-time">${w.time}</span></div></div>`).join('')+'</div>';
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ══ SEND ══
+async function sendWish(){
+  const inp=document.getElementById('msg'),btn=document.getElementById('submit-btn'),text=inp.value.trim();
+  if(!text){toast('Write something first! 😄');return;}
+  if(BIN_ID==='YOUR_BIN_ID_HERE'){toast('⚙️ Setup your JSONBin first!');return;}
+  btn.disabled=true;btn.textContent='Sending... 🚀';hideErr();
+  const now=new Date(),time=now.toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})+' · '+now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+  wishes.push({emoji:selectedEmoji,text,time});
+  try{await saveWishes();inp.value='';document.getElementById('char-num').textContent='0';document.getElementById('char-row').classList.remove('warn');renderWishes();confetti(60);toast('🎉 Your wish is in! Dan will love this.');}
+  catch(e){wishes.pop();showErr('Could not save: '+e.message);}
+  btn.disabled=false;btn.textContent='🎊 \u00a0 Send your wish anonymously';
+}
+function showErr(m){const e=document.getElementById('err-box');e.innerHTML=m;e.classList.add('show');}
+function hideErr(){document.getElementById('err-box').classList.remove('show');}
+
+// ══ EMOJI PICKER ══
+document.getElementById('emoji-grid').addEventListener('click',e=>{
+  const b=e.target.closest('.ep-btn');if(!b)return;
+  document.querySelectorAll('.ep-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');selectedEmoji=b.dataset.e;
+});
+document.getElementById('msg').addEventListener('input',function(){
+  const n=this.value.length;document.getElementById('char-num').textContent=n;
+  document.getElementById('char-row').classList.toggle('warn',n>260);
+});
+
+// ══ SECTIONS ══
+function showSection(id){
+  ['messages','trivia','wheel','booth'].forEach(s=>{
+    document.getElementById('sec-'+s).classList.toggle('hidden',s!==id);
+  });
+  document.querySelectorAll('.gnav-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['messages','trivia','wheel','booth'][i]===id);
+  });
+  document.getElementById('fun-zone').scrollIntoView({behavior:'smooth'});
+  if(id==='trivia'&&triviaIdx===0)loadTrivia();
+  if(id==='wheel')drawWheel(wheelAngle);
+  if(id==='booth')renderBooth();
+}
+
+// ══ COUNTDOWN ══
+function updateCountdown(){
+  const bday=new Date('2026-06-27T00:00:00'),now=new Date(),diff=bday-now;
+  if(diff<=0){
+    document.getElementById('countdown-wrap').style.display='none';
+    document.getElementById('bday-msg').style.display='block';
+    return;
+  }
+  const d=Math.floor(diff/864e5),h=Math.floor((diff%864e5)/36e5),m=Math.floor((diff%36e5)/6e4),s=Math.floor((diff%6e4)/1e3);
+  document.getElementById('cd-d').textContent=d;
+  document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+}
+updateCountdown();setInterval(updateCountdown,1000);
+
+// ══ CAKE TAP ══
+const cakeEmojis=['🎂','🎉','🥳','🎊','👑','🔥','💜','🌟','🎈'];
+let cakeTapCount=0;
+function cakeTap(){
+  cakeTapCount++;
+  const el=document.getElementById('cake-emoji');
+  el.style.transform='scale(1.3)';
+  setTimeout(()=>el.style.transform='',200);
+  el.textContent=cakeEmojis[cakeTapCount%cakeEmojis.length];
+  confetti(30);
+  if(cakeTapCount===5)toast('🔥 You found the secret! Keep tapping...');
+  if(cakeTapCount===10){toast('👑 LEGENDARY TAPPER! Happy Birthday Dan!');bigConfetti();}
+}
+
+// ══ CONFETTI ══
+function confetti(n=50){
+  const colors=['#FFD700','#FF6B9D','#A78BFA','#38BDF8','#34D399','#FB923C'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='confetti-dot';
+    const sz=Math.random()*9+4;
+    d.style.cssText=`left:${Math.random()*92+4}vw;top:${Math.random()*50+10}vh;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.5?'50%':'3px'};animation-delay:${Math.random()*.7}s;`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),2200);
+  }
+}
+function bigConfetti(){confetti(150);}
+
+// ══ TOAST ══
+function toast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ══ TRIVIA ══
+const triviaData=[
+  {q:'What programming language does Dan love the most?',opts:['JavaScript','Python','Java','C++'],ans:1,fun:'Dan is a Python lover through and through! 🐍'},
+  {q:'Which university does Dan study at?',opts:['UoN','KU','JKUAT','Strathmore'],ans:2,fun:'JKUAT — Jomo Kenyatta University of Agriculture and Technology! 🎓'},
+  {q:'Which birthday is Dan celebrating this June 27?',opts:['His 18th','His 21st','His 25th','His 30th'],ans:1,fun:'A glorious 21 years of pure legend! 🥳'},
+  {q:'What is June 27 in the Kenyan calendar?',opts:['Just another day','The best day ever','Nairobi Day','Public holiday'],ans:1,fun:'June 27 is officially THE BEST DAY EVER because Dan exists! 🔥'},
+  {q:'If Dan were a food, what would he be?',opts:['Ugali — classic & reliable','Nyama Choma — always a good time','Pilau — spiced & flavorful','Chips — everyone loves him'],ans:3,fun:'Chips! Universally loved, impossible to resist 😂'},
+  {q:'What does Dan build with Flask?',opts:['Cakes','Web apps','Bridges','Robots'],ans:1,fun:'Flask web apps — the man is a full-stack wizard! 🧙‍♂️'},
+  {q:'Which city does Dan call home?',opts:['Mombasa','Kisumu','Nairobi','Eldoret'],ans:2,fun:'Nairobi — the 254 capital of legends! 🦁'},
+  {q:'What should everyone do on June 27?',opts:['Work extra hard','Celebrate Dan!','Sleep all day','Ignore it'],ans:1,fun:'CELEBRATE DAN! It\'s the only correct answer 🎉'},
+];
+let triviaIdx=0,triviaScore=0,triviaAnswered=false;
+
+function loadTrivia(){
+  triviaIdx=0;triviaScore=0;showTrivia();
+}
+function showTrivia(){
+  if(triviaIdx>=triviaData.length){
+    document.getElementById('tq').textContent='Quiz complete! 🎉';
+    document.getElementById('to').innerHTML='';
+    document.getElementById('tr').textContent=`You scored ${triviaScore}/${triviaData.length}! ${triviaScore>=6?'You really know Dan! 🔥':triviaScore>=4?'Not bad! 😄':'Keep hanging around Dan more! 😂'}`;
+    document.getElementById('ts').textContent='';
+    document.getElementById('next-btn').textContent='Play Again 🔄';
+    document.getElementById('next-btn').style.display='inline-block';
+    document.getElementById('next-btn').onclick=()=>{triviaIdx=0;triviaScore=0;showTrivia();};
+    return;
+  }
+  triviaAnswered=false;
+  const q=triviaData[triviaIdx];
+  document.getElementById('tq').textContent=`Q${triviaIdx+1}. ${q.q}`;
+  document.getElementById('tr').textContent='';
+  document.getElementById('ts').textContent=`Score: ${triviaScore}/${triviaIdx}`;
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('to').innerHTML=q.opts.map((o,i)=>`<button class="t-opt" onclick="answerTrivia(${i})">${o}</button>`).join('');
+}
+function answerTrivia(i){
+  if(triviaAnswered)return;triviaAnswered=true;
+  const q=triviaData[triviaIdx],opts=document.querySelectorAll('.t-opt');
+  opts.forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('correct');else if(j===i)b.classList.add('wrong');});
+  if(i===q.ans){triviaScore++;document.getElementById('tr').textContent='✅ Correct! '+q.fun;confetti(30);}
+  else{document.getElementById('tr').textContent='❌ Wrong! '+q.fun;}
+  document.getElementById('ts').textContent=`Score: ${triviaScore}/${triviaIdx+1}`;
+  document.getElementById('next-btn').style.display='inline-block';
+}
+function nextTrivia(){triviaIdx++;showTrivia();}
+
+// ══ SPIN WHEEL ══
+const spinSegments=[
+  {label:'Make a speech!',color:'#7C3AED'},{label:'Do a dance!',color:'#FF6B9D'},
+  {label:'Treat someone!',color:'#F59E0B'},{label:'Take a selfie!',color:'#10B981'},
+  {label:'Call your mum!',color:'#3B82F6'},{label:'Make a wish!',color:'#EC4899'},
+  {label:'Post about it!',color:'#8B5CF6'},{label:'Free pass! 😂',color:'#06B6D4'},
+];
+let wheelAngle=0,spinning=false;
+
+function drawWheel(angle){
+  const cv=document.getElementById('spin-canvas');
+  if(!cv)return;
+  const cx=cv.getContext('2d'),n=spinSegments.length,arc=Math.PI*2/n,r=cv.width/2;
+  cx.clearRect(0,0,cv.width,cv.height);
+  spinSegments.forEach((seg,i)=>{
+    cx.beginPath();cx.moveTo(r,r);cx.arc(r,r,r-4,angle+arc*i,angle+arc*(i+1));cx.closePath();
+    cx.fillStyle=seg.color;cx.fill();cx.strokeStyle='rgba(0,0,0,0.3)';cx.lineWidth=2;cx.stroke();
+    cx.save();cx.translate(r,r);cx.rotate(angle+arc*i+arc/2);
+    cx.textAlign='right';cx.fillStyle='#fff';cx.font='bold 11px Inter,sans-serif';
+    cx.fillText(seg.label,r-14,4);cx.restore();
+  });
+  // pointer
+  cx.beginPath();cx.moveTo(r-12,8);cx.lineTo(r+12,8);cx.lineTo(r,28);cx.closePath();
+  cx.fillStyle='#fff';cx.fill();
+  // center
+  cx.beginPath();cx.arc(r,r,18,0,Math.PI*2);cx.fillStyle='#1a0a3e';cx.fill();
+  cx.strokeStyle='rgba(255,255,255,0.3)';cx.lineWidth=2;cx.stroke();
+}
+
+function spinWheel(){
+  if(spinning)return;spinning=true;
+  document.getElementById('spin-btn').disabled=true;
+  document.getElementById('spin-result').textContent='Spinning... 🎡';
+  const totalSpin=Math.PI*2*(8+Math.random()*6)+Math.random()*Math.PI*2;
+  const duration=4000,start=performance.now(),startAngle=wheelAngle;
+  function frame(now){
+    const p=Math.min((now-start)/duration,1),ease=1-Math.pow(1-p,4);
+    wheelAngle=startAngle+totalSpin*ease;
+    drawWheel(wheelAngle);
+    if(p<1){requestAnimationFrame(frame);}
+    else{
+      spinning=false;document.getElementById('spin-btn').disabled=false;
+      const n=spinSegments.length,arc=Math.PI*2/n;
+      const norm=(((-wheelAngle%(Math.PI*2))+Math.PI*2+Math.PI/2)%(Math.PI*2));
+      const idx=Math.floor(norm/arc)%n;
+      document.getElementById('spin-result').textContent='🎯 '+spinSegments[idx].label;
+      confetti(50);toast('🎡 '+spinSegments[idx].label);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+setTimeout(()=>drawWheel(wheelAngle),200);
+
+// ══ PHOTO BOOTH ══
+let boothFrame='🎂';
+const boothMessages=['Happy Birthday Dan! 🎂','June 27 Legend 👑','The Birthday Boy 🥳','Dan is That Guy! 🔥'];
+
+function renderBooth(){
+  const cv=document.getElementById('booth-canvas'),cx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  // bg gradient
+  const grd=cx.createLinearGradient(0,0,W,H);
+  grd.addColorStop(0,'#1a0030');grd.addColorStop(0.5,'#0d1a4a');grd.addColorStop(1,'#1a002a');
+  cx.fillStyle=grd;cx.fillRect(0,0,W,H);
+  // stars
+  for(let i=0;i<60;i++){cx.beginPath();cx.arc(Math.random()*W,Math.random()*H,Math.random()*1.5+0.3,0,Math.PI*2);cx.fillStyle=`rgba(255,255,255,${Math.random()*.7+.1})`;cx.fill();}
+  // border
+  cx.strokeStyle='rgba(167,139,250,0.5)';cx.lineWidth=6;cx.strokeRect(10,10,W-20,H-20);
+  cx.strokeStyle='rgba(255,215,0,0.3)';cx.lineWidth=2;cx.strokeRect(16,16,W-32,H-32);
+  // frame emoji big
+  cx.font=`${W*0.35}px serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(boothFrame,W/2,H/2-30);
+  // name
+  cx.font='bold 28px Pacifico,cursive,serif';cx.fillStyle='#FFD700';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText('Happy Birthday, Dan!',W/2,H-80);
+  // date
+  cx.font='16px Inter,sans-serif';cx.fillStyle='rgba(255,255,255,0.6)';cx.fillText('June 27, 2026 ✨',W/2,H-52);
+  // corner emojis
+  const corners=[{x:30,y:30},{x:W-30,y:30},{x:30,y:H-30},{x:W-30,y:H-30}];
+  ctx_corners(cx,corners);
+  // update preview
+  const img=document.getElementById('booth-display');
+  const preview=document.getElementById('booth-preview');
+  img.src=cv.toDataURL('image/png');
+  img.style.display='block';
+  preview.style.display='none';
+}
+function ctx_corners(cx,pts){
+  cx.font='22px serif';cx.textAlign='center';cx.textBaseline='middle';
+  pts.forEach(p=>cx.fillText('⭐',p.x,p.y));
+}
+document.getElementById('frame-strip').addEventListener('click',e=>{
+  const b=e.target.closest('.frame-btn');if(!b)return;
+  document.querySelectorAll('.frame-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');boothFrame=b.dataset.frame;renderBooth();
+});
+function downloadBooth(){
+  renderBooth();
+  const a=document.createElement('a');
+  a.download='DanBirthday.png';
+  a.href=document.getElementById('booth-canvas').toDataURL('image/png');
+  a.click();toast('📸 Birthday card downloaded!');
+}
+setTimeout(renderBooth,300);
+
+// ══ BALLOON POP GAME ══
+const balloons=['🎈','🎈','🎈','🎆','🎇','💥'];
+function spawnBalloon(){
+  const el=document.createElement('div');el.className='balloon';
+  el.textContent=balloons[Math.floor(Math.random()*balloons.length)];
+  const dur=Math.random()*6+8;
+  el.style.cssText=`left:${Math.random()*88+4}vw;bottom:-60px;font-size:${Math.random()*16+24}px;animation-duration:${dur}s;`;
+  el.addEventListener('click',function(e){
+    const burst=document.createElement('div');burst.className='pop-burst';burst.textContent='💥';
+    burst.style.cssText=`left:${e.clientX-20}px;top:${e.clientY-20}px;`;
+    document.body.appendChild(burst);setTimeout(()=>burst.remove(),700);
+    this.remove();confetti(15);
+  });
+  document.body.appendChild(el);setTimeout(()=>el.remove(),dur*1000+500);
+}
+setInterval(spawnBalloon,3500);spawnBalloon();spawnBalloon();
+
+// ══ PARTICLE BG ══
+(function(){
+  const cv=document.getElementById('bg-canvas'),cx=cv.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  function mkPt(){const c=['#ffffff','#A78BFA','#38BDF8','#FFD700','#FF6B9D'];return{x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.3,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,a:Math.random()*.7+.1,c:c[Math.floor(Math.random()*c.length)]};}
+  function init(){pts=Array.from({length:200},mkPt);}
+  let t=0;
+  function draw(){
+    cx.clearRect(0,0,W,H);t+=0.001;
+    pts.forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=p.c;cx.globalAlpha=p.a*(0.6+0.4*Math.sin(t*3+p.x*.01));cx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;});
+    cx.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();init();});resize();init();draw();
+})();
+
+// ══ FLOATING ICONS ══
+(function(){
+  const icons=['🎈','🎊','⭐','🎁','✨','🎶','🥳','💫','🎉','🎀','🎆','🎇'];
+  function spawn(){
+    const el=document.createElement('div');el.className='floater';
+    el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    const dur=Math.random()*7+10;
+    el.style.cssText=`left:${Math.random()*92+4}vw;bottom:-60px;font-size:${Math.random()*14+12}px;animation-duration:${dur}s;`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),dur*1000);
+  }
+  for(let i=0;i<4;i++)setTimeout(spawn,i*700);
+  setInterval(spawn,2200);
+})();
+
+loadWishes();
+</script>
+</body>
+</html>
